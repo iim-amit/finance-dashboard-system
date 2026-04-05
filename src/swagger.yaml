@@ -1,0 +1,99 @@
+openapi: 3.0.0
+info:
+  title: Finance Dashboard API
+  description: API collection for the Finance Dashboard. Includes Auth, Records, and User management.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000/api
+    description: Local Development Server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
+
+paths:
+  /login:
+    post:
+      tags: [Authentication]
+      summary: Login to get JWT Token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, example: "admin@finance.com" }
+      responses:
+        '200':
+          description: Login successful, returns token.
+
+  /dashboard/summary:
+    get:
+      tags: [Dashboard]
+      summary: Get financial summary data
+      responses:
+        '200':
+          description: Summary retrieved successfully.
+
+  /records:
+    get:
+      tags: [Records]
+      summary: Get Paginated Records
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: List of records.
+    post:
+      tags: [Records]
+      summary: Create a new finance record
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount: { type: number, example: 1500 }
+                type: { type: string, example: "income" }
+                category: { type: string, example: "Salary" }
+                date: { type: string, format: date }
+                notes: { type: string }
+      responses:
+        '201':
+          description: Record created.
+
+  /records/{id}:
+    put:
+      tags: [Records]
+      summary: Update an existing record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Record updated.
+    delete:
+      tags: [Records]
+      summary: Soft delete a record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Record deleted.
